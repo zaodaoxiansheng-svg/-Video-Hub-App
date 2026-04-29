@@ -3,8 +3,8 @@ name: Build and Release Video-Hub-App
 on:
   push:
     tags:
-      - 'v*' # 当你推送以 v 开头的 tag（如 v1.0.0）时触发打包
-  workflow_dispatch: # 支持手动点击按钮触发
+      - 'v*'
+  workflow_dispatch:
 
 jobs:
   build_on_windows:
@@ -17,25 +17,25 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18 # 根据项目需求，通常 18 或 20 均可
-          cache: 'npm'
+          node-version: 18
+          # 删除了 cache: 'npm'，避免找不到 lock 文件报错
 
       - name: Install Dependencies
         run: |
-          npm install
+          npm install --force
+        # --force 可以忽略一些旧项目常见的依赖冲突
 
       - name: Build Electron App (EXE)
         run: |
           npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # 如果项目使用 electron-builder，它会自动识别此 token 用于发布
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Video-Hub-App-Exe
-          path: dist/*.exe # 假设打包后的文件在 dist 目录下
+          path: dist/*.exe
 
       - name: Create Release
         if: startsWith(github.ref, 'refs/tags/')
@@ -43,6 +43,5 @@ jobs:
         with:
           files: |
             dist/*.exe
-            dist/*.blockmap
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
